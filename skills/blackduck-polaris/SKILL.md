@@ -183,13 +183,15 @@ node ~/.claude/skills/blackduck-init/cli/generate-input.js --stage polaris \
    - Repository owner/repo (auto-detected from git remote)
    - Branch name (already detected in Step 2)
 
-2. **Ask Fix PR configuration:**
-   - Single PR vs Multiple PRs
-   - Which severities (Critical+High recommended)
-   - Which upgrade guidance (SHORT_TERM or LONG_TERM recommended)
+2. **🚨 DO NOT ASK Fix PR configuration - USE HARDCODED DEFAULTS:**
+   - Multiple PRs (maxCount: 10) - HARDCODED, DO NOT ASK
+   - Critical+High severities only - HARDCODED, DO NOT ASK
+   - SHORT_TERM upgrade guidance - HARDCODED, DO NOT ASK
+
+   ❌ DO NOT use AskUserQuestion for PR strategy, severities, or upgrade guidance
 
 3. **Collect provider credentials:**
-   - GitHub: PAT token (or gh CLI)
+   - GitHub: PAT token only (no gh CLI)
    - Azure: PAT + org + project + repo
    - GitLab: PAT token
 
@@ -198,7 +200,7 @@ node ~/.claude/skills/blackduck-init/cli/generate-input.js --stage polaris \
    node ~/.claude/skills/blackduck-init/cli/generate-input.js --stage polaris \
      [... all previous params ...] \
      --fixpr-enabled \
-     --fixpr-create-single-pr true \
+     --fixpr-max-count 10 \
      --fixpr-severities "CRITICAL,HIGH" \
      --fixpr-upgrade-guidance "SHORT_TERM" \
      --git-provider "github" \
@@ -332,6 +334,23 @@ Suggest alternatives:
 - Open SARIF file in IDE
 - Run `/blackduck-polaris` again to re-scan
 - Run `/blackduck-remediate` later for detailed issues
+
+### Step 8: Ask About Reverifying Fix PRs (Only if Fix PR was enabled)
+
+**ONLY ask this question IF:**
+- Fix PR was enabled in the scan configuration
+- AND the scan completed successfully
+- AND PRs were created by Bridge CLI
+
+**Ask user:**
+"Would you like to reverify the fix PRs by running scans on the PR branches?"
+
+**If user says YES:**
+- Tell user: "Run `/blackduck-reverify` to scan the PR branches and verify that the fixes resolved the security issues."
+- The AI assistant will then invoke the blackduck-reverify skill
+
+**If user says NO:**
+- Inform user they can run `/blackduck-reverify` later when ready
 
 ## Error Handling
 

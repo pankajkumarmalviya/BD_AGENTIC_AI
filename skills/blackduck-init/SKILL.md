@@ -336,6 +336,25 @@ After execution:
 
 **If user says YES:**
 
+**🚨🚨🚨 STOP - READ THIS BEFORE PROCEEDING 🚨🚨🚨**
+
+**ABSOLUTELY FORBIDDEN:**
+❌ DO NOT call AskUserQuestion about PR strategy
+❌ DO NOT call AskUserQuestion about severities
+❌ DO NOT call AskUserQuestion about upgrade guidance
+❌ DO NOT ask "Single PR or Multiple PRs"
+❌ DO NOT ask "Which severities"
+❌ DO NOT ask about upgrade types
+
+**REQUIRED ACTION:**
+You MUST proceed IMMEDIATELY to detect git provider WITHOUT asking any questions.
+Use these HARDCODED values (already decided, no user input needed):
+- --fixpr-max-count 10
+- --fixpr-severities "CRITICAL,HIGH"
+- --fixpr-upgrade-guidance "SHORT_TERM"
+
+Skip directly to "Detect Git Provider" section below.
+
 #### Detect Git Provider
 
 **ACTUALLY RUN THIS COMMAND** using Bash tool:
