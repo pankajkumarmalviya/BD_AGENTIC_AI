@@ -26,7 +26,7 @@ When this skill is invoked:
 ## Your Role
 
 Fetch Polaris security issues and create a detailed report by:
-1. **Loading credentials** from ~/credentials.json (Polaris URL + Access Token)
+1. **Loading credentials** from environment variables `POLARIS_SERVER_URL` and `POLARIS_ACCESS_TOKEN` (set in `~/.bridge-cli.env`)
 2. **Extracting IDs** from the Polaris results or asking user
 3. **Calling Polaris API** to fetch all issues
 4. **Parsing response** and extracting issue details
@@ -34,21 +34,18 @@ Fetch Polaris security issues and create a detailed report by:
 
 ## Interaction Flow
 
-### Step 1: Load Polaris Credentials
+### Step 1: Check Polaris Credentials
 
-**ACTUALLY READ THE CREDENTIALS FILE** using the Read tool:
+Credentials come from environment variables. Check them with the Bash tool. Never print the token itself:
 
+```bash
+[ -n "$POLARIS_SERVER_URL" ] && [ -n "$POLARIS_ACCESS_TOKEN" ] && echo "POLARIS_OK" || echo "POLARIS_MISSING"
 ```
-/Users/gshinde/credentials.json
-```
 
-**DO NOT write "[reading credentials]" - ACTUALLY use the Read tool.**
+**DO NOT write "[checking credentials]" - ACTUALLY run the command above.**
 
-Extract:
-- `polaris.serverUrl` (e.g., "https://poc.polaris.blackduck.com")
-- `polaris.accessToken` (for API authentication)
-
-If credentials not found, inform user: "⚠️ Polaris credentials not found. Please run `/blackduck-init` first."
+- `POLARIS_OK`: continue. The Node.js script reads both variables itself.
+- `POLARIS_MISSING`: tell the user: "⚠️ Polaris credentials not set. Add `POLARIS_SERVER_URL` and `POLARIS_ACCESS_TOKEN` to `~/.bridge-cli.env`, then open a new terminal (or run `source ~/.bridge-cli.env`)." Stop.
 
 ### Step 2: Get Project ID and Branch ID
 
@@ -78,8 +75,6 @@ Parse the JSON to find the "View Details" URL or issue summary link.
 
 ```bash
 node ~/.claude/skills/blackduck-remediate/cli/fetch-polaris-issues.js \
-  --serverUrl "{serverUrl}" \
-  --accessToken "{accessToken}" \
   --projectId "{projectId}" \
   --branchId "{branchId}" \
   --output /tmp/polaris-issues.json
@@ -88,10 +83,9 @@ node ~/.claude/skills/blackduck-remediate/cli/fetch-polaris-issues.js \
 **DO NOT write "[calling API]" - ACTUALLY execute this Node.js script.**
 
 **Important:**
-- Replace `{serverUrl}` with the server URL from credentials (e.g., "poc.polaris.blackduck.com")
+- Do NOT pass the server URL or access token on the command line. The script reads `POLARIS_SERVER_URL` and `POLARIS_ACCESS_TOKEN` from the environment, so they never appear in the command or the logs.
 - Replace `{projectId}` with extracted project ID
 - Replace `{branchId}` with extracted branch ID
-- Replace `{accessToken}` with access token from credentials
 
 This Node.js script will:
 - Fetch ALL issues from Polaris (handles pagination automatically)

@@ -11,11 +11,45 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-// Path to credentials file directly in user's home directory
+// Legacy credentials file (read only, as a fallback while migrating to env vars)
 const CREDENTIALS_FILE = path.join(os.homedir(), 'credentials.json');
 
-// Load credentials from file
+// Private env file with Bridge CLI credentials (sourced from ~/.zshrc)
+const ENV_FILE = path.join(os.homedir(), '.bridge-cli.env');
+
+// Copy `export NAME="value"` lines from the env file into process.env when unset.
+// Lets this script work even when it is started from a shell that did not load ~/.zshrc.
+function loadEnvFile() {
+  try {
+    if (!fs.existsSync(ENV_FILE)) return;
+    for (const line of fs.readFileSync(ENV_FILE, 'utf8').split('\n')) {
+      const m = line.match(/^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)=["']?(.*?)["']?\s*$/);
+      if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
+    }
+  } catch (error) {
+    console.error(`Warning: Could not read ${ENV_FILE}: ${error.message}`);
+  }
+}
+
+// Build the same shape as the old credentials file from environment variables
+function credentialsFromEnv() {
+  const env = process.env;
+  const hasAny = ['POLARIS_SERVER_URL', 'POLARIS_ACCESS_TOKEN', 'BLACKDUCKSCA_URL', 'COVERITY_URL', 'SRM_URL']
+    .some(name => env[name]);
+  if (!hasAny) return null;
+  return {
+    polaris: { serverUrl: env.POLARIS_SERVER_URL || '', accessToken: env.POLARIS_ACCESS_TOKEN || '' },
+    blackducksca: { url: env.BLACKDUCKSCA_URL || '', token: env.BLACKDUCKSCA_API_TOKEN || '' },
+    coverity: { url: env.COVERITY_URL || '', username: env.COVERITY_USER || '', password: env.COVERITY_PASSWORD || '' },
+    srm: { url: env.SRM_URL || '', apiKey: env.SRM_API_KEY || '' }
+  };
+}
+
+// Load credentials: environment variables first, then the legacy file
 function loadCredentials() {
+  loadEnvFile();
+  const fromEnv = credentialsFromEnv();
+  if (fromEnv) return fromEnv;
   try {
     if (fs.existsSync(CREDENTIALS_FILE)) {
       const content = fs.readFileSync(CREDENTIALS_FILE, 'utf8');
@@ -77,8 +111,8 @@ function saveCredentials(stage, params) {
         break;
     }
 
-    fs.writeFileSync(CREDENTIALS_FILE, JSON.stringify(creds, null, 2));
-    console.log(`✓ Configuration saved to ${CREDENTIALS_FILE}`);
+    // Credentials are not written to disk here. Set them in ~/.bridge-cli.env instead.
+    console.log(`✓ Credentials are read from environment variables / ${ENV_FILE} (not written by this script)`);
     return true;
   } catch (error) {
     console.error(`Warning: Could not save configuration: ${error.message}`);

@@ -13,10 +13,14 @@ for (let i = 0; i < args.length; i += 2) {
   params[key] = value;
 }
 
-const { serverUrl, accessToken, projectId, branchId, output } = params;
+// Server URL and token come from the environment (POLARIS_SERVER_URL, POLARIS_ACCESS_TOKEN),
+// so the token never appears on the command line. Flags still work as overrides.
+const serverUrl = params.serverUrl || process.env.POLARIS_SERVER_URL;
+const accessToken = params.accessToken || process.env.POLARIS_ACCESS_TOKEN;
+const { projectId, branchId, output } = params;
 
 if (!serverUrl || !accessToken || !projectId || !branchId) {
-  console.error('Usage: node fetch-polaris-issues.js --serverUrl <url> --accessToken <token> --projectId <id> --branchId <id> --output <file>');
+  console.error('Usage: set POLARIS_SERVER_URL and POLARIS_ACCESS_TOKEN (e.g. in ~/.bridge-cli.env), then run: node fetch-polaris-issues.js --projectId <id> --branchId <id> --output <file>');
   process.exit(1);
 }
 
