@@ -419,7 +419,7 @@ async function installForClaudeCode(skillPath) {
   }
 
   // Install all six skills
-  const skills = ['blackduck-init', 'blackduck-remediate', 'blackduck-triage', 'blackduck-polaris', 'blackduck-sca', 'blackduck-reverify'];
+  const skills = ['blackduck-init', 'blackduck-remediate', 'blackduck-triage', 'blackduck-polaris', 'blackduck-sca', 'blackduck-reverify', 'blackduck-polaris-run'];
 
   for (const skillName of skills) {
     const sourceSkillPath = skillPath.replace('blackduck-init', skillName);
@@ -440,7 +440,7 @@ async function installForCodex(skillPath) {
   }
 
   // Install all six skills
-  const skills = ['blackduck-init', 'blackduck-remediate', 'blackduck-triage', 'blackduck-polaris', 'blackduck-sca', 'blackduck-reverify'];
+  const skills = ['blackduck-init', 'blackduck-remediate', 'blackduck-triage', 'blackduck-polaris', 'blackduck-sca', 'blackduck-reverify', 'blackduck-polaris-run'];
 
   for (const skillName of skills) {
     const sourceSkillPath = skillPath.replace('blackduck-init', skillName);
@@ -458,7 +458,7 @@ async function installViaSkillsCLI(provider) {
     const skillPath = getSkillPath();
 
     // Install all five skills
-    const skills = ['blackduck-init', 'blackduck-remediate', 'blackduck-triage', 'blackduck-polaris', 'blackduck-sca'];
+    const skills = ['blackduck-init', 'blackduck-remediate', 'blackduck-triage', 'blackduck-polaris', 'blackduck-sca', 'blackduck-polaris-run'];
 
     for (const skillName of skills) {
       const sourceSkillPath = skillPath.replace('blackduck-init', skillName);
@@ -544,7 +544,8 @@ async function install() {
   info('  /blackduck-sca - Run Black Duck SCA scans');
   info('  /blackduck-remediate - Fetch detailed security issues');
   info('  /blackduck-triage - Apply automated fixes');
-  info('  /blackduck-reverify - Reverify fix PR branches\n');
+  info('  /blackduck-reverify - Reverify fix PR branches');
+  info('  /blackduck-polaris-run - Non-interactive CI run (scan, fix critical, open MR)\n');
 }
 
 async function uninstall() {
@@ -553,7 +554,7 @@ async function uninstall() {
   // Step 1: Remove skill from AI assistants
   const installedAgents = await detectInstalledAgents();
 
-  const skills = ['blackduck-init', 'blackduck-remediate', 'blackduck-triage', 'blackduck-polaris', 'blackduck-sca', 'blackduck-reverify'];
+  const skills = ['blackduck-init', 'blackduck-remediate', 'blackduck-triage', 'blackduck-polaris', 'blackduck-sca', 'blackduck-reverify', 'blackduck-polaris-run'];
 
   for (const agent of installedAgents) {
     try {
